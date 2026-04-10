@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Pomodoro Timer</title>
+        <link rel="stylesheet" href="style.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap"
+            rel="stylesheet"
+        />
+    </head>
+    <body class="pomodoro-theme">
+        <div class="container">
+            <header>
+                <h1>Pomodoro</h1>
+            </header>
+
+            <main>
+                <div class="timer-card">
+                    <div class="mode-selector">
+                        <button id="pomodoro-btn" class="active">
+                            Pomodoro
+                        </button>
+                        <button id="short-break-btn">Short Break</button>
+                        <button id="long-break-btn">Long Break</button>
+                    </div>
+
+                    <div class="timer-display">
+                        <span id="timer">25:00</span>
+                    </div>
+
+                    <div class="session-counter">
+                        #<span id="session-num">1</span>
+                    </div>
+
+                    <div class="controls">
+                        <button id="start-pause-btn" class="main-btn">
+                            START
+                        </button>
+                        <button id="reset-btn" class="secondary-btn">
+                            RESET
+                        </button>
+                    </div>
+                </div>
+
+                <section class="tasks-section">
+                    <div class="tasks-header">
+                        <h2>Tasks</h2>
+                    </div>
+                    <div class="task-input-container">
+                        <input
+                            type="text"
+                            id="task-input"
+                            placeholder="What are you working on?"
+                        />
+                        <button id="add-task-btn">Add Task</button>
+                    </div>
+                    <ul id="task-list">
+                        <!-- Tasks will be added here -->
+                    </ul>
+                </section>
+            </main>
+        </div>
+
+        <audio
+            id="alert-sound"
+            src="https://actions.google.com/sounds/v1/alarms/bugle_tune.ogg"
+        ></audio>
+        <script src="script.js"></script>
+    </body>
+</html>
