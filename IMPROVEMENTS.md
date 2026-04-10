@@ -1,34 +1,34 @@
-# Potential Improvements for Pomodoro Site
+# Project Improvement Roadmap: Pomodoro Site
 
-This document lists features and enhancements that could be added to the Pomodoro timer to improve its functionality and user experience.
+This document prioritizes features and enhancements to build a more robust Pomodoro experience.
 
-## 1. Data Persistence (High Priority)
-- **Local Storage Integration**: Save the task list, current session count, and user settings so they aren't lost when the page is refreshed.
-- **User Accounts**: Cloud syncing for tasks and history across different devices.
+## Phase 1: Core Usability & Persistence (Immediate Priority)
+- **Local Storage Integration**: Save the task list, session count, and current timer state so they aren't lost on refresh.
+- **Overtime Counter**: Instead of stopping at 00:00, count into negative numbers (e.g., -00:01) to track extra work or late breaks.
+- **Auto-Switch & Auto-Start**: Automatically transition between work and break modes, with an option to start the next timer immediately.
 
-## 2. Customization & Settings
-- **Custom Timer Durations**: Allow users to change the default times for Pomodoro, Short Break, and Long Break sessions.
-- **Sound Settings**:
-    - Multiple alarm sound options.
-    - Volume control.
-    - Optional "ticking" sound or background white noise/lo-fi music integration.
-- **Auto-start**: Option to automatically start the next session/break when the current one ends.
+## Phase 2: Personalization & Control
+- **Custom Timer Durations**: Allow users to set their own work and break intervals.
+- **Enhanced Sound Settings**:
+    - Multiple alarm sound options and volume control.
+    - Optional "ticking" background or white noise integration.
+- **Keyboard Shortcuts**: Spacebar for Start/Pause, 'R' for Reset, 'P' for Pomodoro, 'S' for Short Break, 'L' for Long Break.
 
-## 3. Visual & UI Enhancements
-- **Progress Bar**: Add a circular or linear progress bar that visually shrinks as time passes.
-- **Favicon Timer**: Update the browser tab icon to show a mini progress bar or the countdown.
-- **Dark Mode**: A dedicated dark theme for low-light environments.
-- **Animations**: Smoother transitions between modes and task completions.
+## Phase 3: Desktop & System Integration
+- **Desktop Notifications**: Browser-level notifications when the timer completes so users can work in other tabs.
+- **Favicon Timer**: Update the browser tab icon to show a mini progress bar or live countdown.
 
-## 4. Advanced Task Management
-- **Estimated Pomodoros**: Allow users to estimate how many sessions a task will take and track actual progress.
-- **Drag-and-Drop**: Ability to reorder tasks in the list.
-- **Project Categories**: Group tasks by project or category.
+## Phase 4: Visual Polish & UX
+- **Progress Bar**: A visual indicator (circular or linear) that shows session progress at a glance.
+- **Dark Mode**: A dedicated high-contrast theme for low-light focus sessions.
+- **Smooth Animations**: Transitions between themes and task completion feedback.
 
-## 5. Analytics & Reports
-- **Daily/Weekly Stats**: Charts showing how many Pomodoros were completed each day.
-- **Focus Score**: A simple metric based on session completion and task progress.
+## Phase 5: Advanced Task Management
+- **Estimated Pomodoros**: Estimate sessions per task and track actual completion.
+- **Task Reordering**: Drag-and-drop support for the task list.
+- **Project Categories**: Tag and filter tasks by project or context.
 
-## 6. System Integration
-- **Desktop Notifications**: Send a system-level notification when the timer finishes so the user doesn't have to keep the tab visible.
-- **Keyboard Shortcuts**: Spacebar to start/pause, 'R' to reset, etc.
+## Phase 6: Analytics & Insights
+- **Daily/Weekly Stats**: Visual charts showing focus trends and Pomodoros completed over time.
+- **Focus Score**: Gamified metrics based on consistency and task completion.
+- **User Accounts**: Optional cloud sync for cross-device progress.
