@@ -78,6 +78,12 @@ header h1 {
     font-size: 7.5rem;
     font-weight: 800;
     margin: 20px 0 0 0;
+    transition: color 0.3s ease;
+}
+
+.timer-display.overtime {
+    color: #ffeb3b;
+    text-shadow: 0 0 20px rgba(255, 235, 59, 0.5);
 }
 
 .session-counter {

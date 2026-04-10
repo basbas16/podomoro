@@ -15,6 +15,7 @@ let timerId = null;
 let isRunning = false;
 let currentMode = 'pomodoro';
 let sessionCount = 1;
+let hasAlerted = false;
 
 const modes = {
     pomodoro: {
@@ -31,18 +32,58 @@ const modes = {
     }
 };
 
+// Persistence Logic
+function saveToLocalStorage() {
+    const tasks = [];
+    document.querySelectorAll('.task-item').forEach(item => {
+        tasks.push({
+            text: item.querySelector('span').textContent,
+            completed: item.classList.contains('completed')
+        });
+    });
+    
+    localStorage.setItem('pomodoro-tasks', JSON.stringify(tasks));
+    localStorage.setItem('pomodoro-session-count', sessionCount);
+}
+
+function loadFromLocalStorage() {
+    const savedTasks = JSON.parse(localStorage.getItem('pomodoro-tasks')) || [];
+    const savedSessionCount = localStorage.getItem('pomodoro-session-count');
+    
+    if (savedSessionCount) {
+        sessionCount = parseInt(savedSessionCount);
+        sessionNum.textContent = sessionCount;
+    }
+    
+    savedTasks.forEach(task => {
+        createTaskElement(task.text, task.completed);
+    });
+}
+
 function updateDisplay() {
-    const minutes = Math.floor(timeLeft / 60);
-    const seconds = timeLeft % 60;
-    const formattedTime = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    const isOvertime = timeLeft < 0;
+    const absoluteTime = Math.abs(timeLeft);
+    const minutes = Math.floor(absoluteTime / 60);
+    const seconds = absoluteTime % 60;
+    
+    const sign = isOvertime ? '-' : '';
+    const formattedTime = `${sign}${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    
     timerDisplay.textContent = formattedTime;
     document.title = `${formattedTime} - Pomodoro`;
+    
+    if (isOvertime) {
+        timerDisplay.classList.add('overtime');
+    } else {
+        timerDisplay.classList.remove('overtime');
+    }
 }
 
 function switchMode(mode) {
     stopTimer();
     currentMode = mode;
     timeLeft = modes[mode].time;
+    hasAlerted = false;
     
     // Update UI
     document.body.className = modes[mode].theme;
@@ -62,18 +103,15 @@ function startTimer() {
         timeLeft--;
         updateDisplay();
         
-        if (timeLeft <= 0) {
-            clearInterval(timerId);
-            isRunning = false;
-            startPauseBtn.textContent = 'START';
+        if (timeLeft === 0 && !hasAlerted) {
             alertSound.play();
+            hasAlerted = true;
             
             if (currentMode === 'pomodoro') {
                 sessionCount++;
                 sessionNum.textContent = sessionCount;
+                saveToLocalStorage();
             }
-            
-            alert('Time is up!');
         }
     }, 1000);
 }
@@ -95,20 +133,21 @@ function toggleTimer() {
 function resetTimer() {
     stopTimer();
     timeLeft = modes[currentMode].time;
+    hasAlerted = false;
     if (confirm('Reset session count as well?')) {
         sessionCount = 1;
         sessionNum.textContent = sessionCount;
+        saveToLocalStorage();
     }
     updateDisplay();
 }
 
 // Task Management
-function addTask() {
-    const text = taskInput.value.trim();
-    if (!text) return;
-
+function createTaskElement(text, completed = false) {
     const li = document.createElement('li');
     li.className = 'task-item';
+    if (completed) li.classList.add('completed');
+    
     li.innerHTML = `
         <span>${text}</span>
         <div class="task-controls">
@@ -119,13 +158,23 @@ function addTask() {
 
     li.querySelector('.complete-btn').addEventListener('click', () => {
         li.classList.toggle('completed');
+        saveToLocalStorage();
     });
 
     li.querySelector('.delete-btn').addEventListener('click', () => {
         li.remove();
+        saveToLocalStorage();
     });
 
     taskList.appendChild(li);
+}
+
+function addTask() {
+    const text = taskInput.value.trim();
+    if (!text) return;
+
+    createTaskElement(text);
+    saveToLocalStorage();
     taskInput.value = '';
 }
 
@@ -143,4 +192,5 @@ taskInput.addEventListener('keypress', (e) => {
 });
 
 // Initialize
+loadFromLocalStorage();
 updateDisplay();
