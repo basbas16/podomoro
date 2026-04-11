@@ -34,30 +34,60 @@ const modes = {
 
 // Persistence Logic
 function saveToLocalStorage() {
-    const tasks = [];
-    document.querySelectorAll('.task-item').forEach(item => {
-        tasks.push({
-            text: item.querySelector('span').textContent,
-            completed: item.classList.contains('completed')
+    try {
+        const tasks = [];
+        document.querySelectorAll('.task-item').forEach(item => {
+            tasks.push({
+                text: item.querySelector('span').textContent,
+                completed: item.classList.contains('completed')
+            });
         });
-    });
-    
-    localStorage.setItem('pomodoro-tasks', JSON.stringify(tasks));
-    localStorage.setItem('pomodoro-session-count', sessionCount);
+        
+        localStorage.setItem('pomodoro-tasks', JSON.stringify(tasks));
+        localStorage.setItem('pomodoro-session-count', sessionCount);
+        localStorage.setItem('pomodoro-current-mode', currentMode);
+        localStorage.setItem('pomodoro-time-left', timeLeft);
+    } catch (e) {
+        console.error('Could not save to local storage', e);
+    }
 }
 
 function loadFromLocalStorage() {
-    const savedTasks = JSON.parse(localStorage.getItem('pomodoro-tasks')) || [];
-    const savedSessionCount = localStorage.getItem('pomodoro-session-count');
-    
-    if (savedSessionCount) {
-        sessionCount = parseInt(savedSessionCount);
-        sessionNum.textContent = sessionCount;
+    try {
+        // Load Tasks
+        const savedTasks = JSON.parse(localStorage.getItem('pomodoro-tasks')) || [];
+        savedTasks.forEach(task => {
+            createTaskElement(task.text, task.completed);
+        });
+
+        // Load Session Count
+        const savedSessionCount = localStorage.getItem('pomodoro-session-count');
+        if (savedSessionCount !== null) {
+            sessionCount = parseInt(savedSessionCount);
+            sessionNum.textContent = sessionCount;
+        }
+
+        // Load Mode
+        const savedMode = localStorage.getItem('pomodoro-current-mode');
+        if (savedMode && modes[savedMode]) {
+            currentMode = savedMode;
+            document.body.className = modes[currentMode].theme;
+            [pomodoroBtn, shortBreakBtn, longBreakBtn].forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`${currentMode}-btn`).classList.add('active');
+        }
+
+        // Load Time Left
+        const savedTimeLeft = localStorage.getItem('pomodoro-time-left');
+        if (savedTimeLeft !== null) {
+            timeLeft = parseInt(savedTimeLeft);
+        } else {
+            timeLeft = modes[currentMode].time;
+        }
+    } catch (e) {
+        console.error('Could not load from local storage', e);
+        // Fallback to defaults
+        timeLeft = modes[currentMode].time;
     }
-    
-    savedTasks.forEach(task => {
-        createTaskElement(task.text, task.completed);
-    });
 }
 
 function updateDisplay() {
@@ -91,6 +121,7 @@ function switchMode(mode) {
     document.getElementById(`${mode}-btn`).classList.add('active');
     
     updateDisplay();
+    saveToLocalStorage();
 }
 
 function startTimer() {
@@ -102,6 +133,10 @@ function startTimer() {
     timerId = setInterval(() => {
         timeLeft--;
         updateDisplay();
+        
+        // Save time occasionally or on every tick for maximum persistence
+        // Saving every tick is safer for "not work" complaints
+        saveToLocalStorage();
         
         if (timeLeft === 0 && !hasAlerted) {
             alertSound.play();
@@ -120,6 +155,7 @@ function stopTimer() {
     clearInterval(timerId);
     isRunning = false;
     startPauseBtn.textContent = 'START';
+    saveToLocalStorage();
 }
 
 function toggleTimer() {
@@ -137,9 +173,9 @@ function resetTimer() {
     if (confirm('Reset session count as well?')) {
         sessionCount = 1;
         sessionNum.textContent = sessionCount;
-        saveToLocalStorage();
     }
     updateDisplay();
+    saveToLocalStorage();
 }
 
 // Task Management
