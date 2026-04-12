@@ -10,6 +10,16 @@ const addTaskBtn = document.getElementById('add-task-btn');
 const taskList = document.getElementById('task-list');
 const alertSound = document.getElementById('alert-sound');
 
+// Settings Elements
+const settingsBtn = document.getElementById('settings-btn');
+const settingsModal = document.getElementById('settings-modal');
+const closeSettings = document.getElementById('close-settings');
+const saveSettings = document.getElementById('save-settings');
+const pomoDurationInput = document.getElementById('pomo-duration');
+const shortDurationInput = document.getElementById('short-duration');
+const longDurationInput = document.getElementById('long-duration');
+const volumeControl = document.getElementById('volume-control');
+
 let timeLeft = 25 * 60;
 let timerId = null;
 let isRunning = false;
@@ -17,7 +27,7 @@ let currentMode = 'pomodoro';
 let sessionCount = 1;
 let hasAlerted = false;
 
-const modes = {
+let modes = {
     pomodoro: {
         time: 25 * 60,
         theme: 'pomodoro-theme'
@@ -47,6 +57,12 @@ function saveToLocalStorage() {
         localStorage.setItem('pomodoro-session-count', sessionCount);
         localStorage.setItem('pomodoro-current-mode', currentMode);
         localStorage.setItem('pomodoro-time-left', timeLeft);
+        localStorage.setItem('pomodoro-settings', JSON.stringify({
+            pomodoro: modes.pomodoro.time / 60,
+            shortBreak: modes['short-break'].time / 60,
+            longBreak: modes['long-break'].time / 60,
+            volume: alertSound.volume
+        }));
     } catch (e) {
         console.error('Could not save to local storage', e);
     }
@@ -67,6 +83,21 @@ function loadFromLocalStorage() {
             sessionNum.textContent = sessionCount;
         }
 
+        // Load Settings
+        const savedSettings = JSON.parse(localStorage.getItem('pomodoro-settings'));
+        if (savedSettings) {
+            modes.pomodoro.time = savedSettings.pomodoro * 60;
+            modes['short-break'].time = savedSettings.shortBreak * 60;
+            modes['long-break'].time = savedSettings.longBreak * 60;
+            alertSound.volume = savedSettings.volume;
+            
+            // Update inputs
+            pomoDurationInput.value = savedSettings.pomodoro;
+            shortDurationInput.value = savedSettings.shortBreak;
+            longDurationInput.value = savedSettings.longBreak;
+            volumeControl.value = savedSettings.volume;
+        }
+
         // Load Mode
         const savedMode = localStorage.getItem('pomodoro-current-mode');
         if (savedMode && modes[savedMode]) {
@@ -85,7 +116,6 @@ function loadFromLocalStorage() {
         }
     } catch (e) {
         console.error('Could not load from local storage', e);
-        // Fallback to defaults
         timeLeft = modes[currentMode].time;
     }
 }
@@ -115,7 +145,6 @@ function switchMode(mode) {
     timeLeft = modes[mode].time;
     hasAlerted = false;
     
-    // Update UI
     document.body.className = modes[mode].theme;
     [pomodoroBtn, shortBreakBtn, longBreakBtn].forEach(btn => btn.classList.remove('active'));
     document.getElementById(`${mode}-btn`).classList.add('active');
@@ -133,9 +162,6 @@ function startTimer() {
     timerId = setInterval(() => {
         timeLeft--;
         updateDisplay();
-        
-        // Save time occasionally or on every tick for maximum persistence
-        // Saving every tick is safer for "not work" complaints
         saveToLocalStorage();
         
         if (timeLeft === 0 && !hasAlerted) {
@@ -214,6 +240,31 @@ function addTask() {
     taskInput.value = '';
 }
 
+// Settings Logic
+function openModal() {
+    settingsModal.classList.add('show');
+}
+
+function closeModal() {
+    settingsModal.classList.remove('show');
+}
+
+function handleSaveSettings() {
+    modes.pomodoro.time = pomoDurationInput.value * 60;
+    modes['short-break'].time = shortDurationInput.value * 60;
+    modes['long-break'].time = longDurationInput.value * 60;
+    alertSound.volume = volumeControl.value;
+    
+    // Reset timer to new duration if not running
+    if (!isRunning) {
+        timeLeft = modes[currentMode].time;
+        updateDisplay();
+    }
+    
+    saveToLocalStorage();
+    closeModal();
+}
+
 // Event Listeners
 startPauseBtn.addEventListener('click', toggleTimer);
 resetBtn.addEventListener('click', resetTimer);
@@ -227,6 +278,39 @@ taskInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') addTask();
 });
 
+settingsBtn.addEventListener('click', openModal);
+closeSettings.addEventListener('click', closeModal);
+saveSettings.addEventListener('click', handleSaveSettings);
+window.addEventListener('click', (e) => {
+    if (e.target === settingsModal) closeModal();
+});
+
+// Keyboard Shortcuts
+document.addEventListener('keydown', (e) => {
+    // Don't trigger if user is typing in an input
+    if (e.target.tagName === 'INPUT') return;
+
+    switch (e.code) {
+        case 'Space':
+            e.preventDefault();
+            toggleTimer();
+            break;
+        case 'KeyR':
+            resetTimer();
+            break;
+        case 'KeyP':
+            switchMode('pomodoro');
+            break;
+        case 'KeyS':
+            switchMode('short-break');
+            break;
+        case 'KeyL':
+            switchMode('long-break');
+            break;
+    }
+});
+
 // Initialize
 loadFromLocalStorage();
 updateDisplay();
+alertSound.volume = volumeControl.value;
